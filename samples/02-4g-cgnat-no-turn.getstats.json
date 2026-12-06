@@ -1,0 +1,15 @@
+{
+  "_note": "SYNTHETIC example, not a real capture. 100.64.0.0/10 is RFC 6598 shared (CGNAT) space; other addresses are RFC 1918 / RFC 5737.",
+  "capturedAt": "2026-12-06T08:05:00Z",
+  "rtcConfiguration": { "iceServers": [ { "urls": "stun:stun.example.com:3478" } ], "iceTransportPolicy": "all" },
+  "iceConnectionState": "failed",
+  "stats": [
+    { "id": "T01", "type": "transport", "iceState": "failed" },
+    { "id": "L-host", "type": "local-candidate", "candidateType": "host", "protocol": "udp", "address": "100.72.14.9", "port": 49870 },
+    { "id": "L-srflx", "type": "local-candidate", "candidateType": "srflx", "protocol": "udp", "address": "198.51.100.41", "port": 61022, "url": "stun:stun.example.com:3478" },
+    { "id": "R-host", "type": "remote-candidate", "candidateType": "host", "protocol": "udp", "address": "10.0.0.15", "port": 52000 },
+    { "id": "R-srflx", "type": "remote-candidate", "candidateType": "srflx", "protocol": "udp", "address": "203.0.113.80", "port": 50311 },
+    { "id": "CP-h-s", "type": "candidate-pair", "localCandidateId": "L-host", "remoteCandidateId": "R-srflx", "state": "failed", "nominated": false, "requestsSent": 18, "responsesReceived": 0, "requestsReceived": 0, "responsesSent": 0 },
+    { "id": "CP-h-h", "type": "candidate-pair", "localCandidateId": "L-host", "remoteCandidateId": "R-host", "state": "failed", "nominated": false, "requestsSent": 9, "responsesReceived": 0, "requestsReceived": 0, "responsesSent": 0 }
+  ]
+}

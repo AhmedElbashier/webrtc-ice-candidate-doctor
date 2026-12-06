@@ -1,0 +1,60 @@
+$ node src/cli.ts samples/*
+== 01-office-wifi-ok.getstats.json  (getstats)
+  local       host 1, mdns 0, srflx 1, prflx 0, relay 2  | relay via udp/tls
+  remote      host 0, mdns 1, srflx 1, prflx 0, relay 0
+  TURN URLs   turn:turn.example.com:3478/udp, turn:turn.example.com:3478/tcp, turns:turn.example.com:443/tls
+    INFO  TURN_CREDENTIAL_EXPIRY   TURN REST username expires at 2026-12-06T09:00:00.000Z (3600 s after this capture)
+    INFO  PAIRS                    3 candidate pair(s): 2 succeeded, 1 failed, 0 other
+    OK    SELECTED_PAIR            host udp 192.168.1.23:54400 [RFC 1918 private]  <->  srflx udp 203.0.113.80:50311 [public (RFC 5737 doc range)] (nominated)
+  Diagnosis:
+    -> Looks healthy: a pair succeeded and fallbacks are in place.
+
+== 02-4g-cgnat-no-turn.getstats.json  (getstats)
+  local       host 1, mdns 0, srflx 1, prflx 0, relay 0
+  remote      host 1, mdns 0, srflx 1, prflx 0, relay 0
+    INFO  CGNAT_HOST               host 100.72.14.9 is RFC 6598 shared space (100.64.0.0/10): the carrier's NAT (CGNAT) sits between this device and the internet, so the srflx address is the carrier's, shared with other subscribers
+    ERROR NO_RELAY_CANDIDATES      the local side has no relay candidate and the RTCConfiguration has no turn:/turns: URL: when every direct path is blocked there is nothing to fall back on
+    ERROR SRFLX_CHECKS_UNANSWERED  1 pair(s) via a server-reflexive address sent 18 STUN checks and got 0 responses: the NAT mapping the STUN server saw is not one the peer can use (endpoint-dependent "symmetric" NAT, CGNAT) or UDP is filtered
+    INFO  PAIRS                    2 candidate pair(s): 0 succeeded, 2 failed, 0 other
+    ERROR ICE_FAILED               no candidate pair succeeded: ICE state failed
+  Diagnosis:
+    -> Direct paths failed (endpoint-dependent/CGNAT mapping or UDP filtering) and there is no TURN relay to fall back on. Add a TURN server with UDP, TCP and TLS/443 URLs; test it with iceTransportPolicy: "relay".
+
+== 03-hotel-udp-blocked.webrtc-internals.json [1-1]  (webrtc-internals)
+  local       host 1, mdns 0, srflx 0, prflx 0, relay 0
+  remote      host 0, mdns 0, srflx 1, prflx 0, relay 1
+  TURN URLs   turn:turn.example.com:3478/udp
+    ERROR HOST_ONLY                the local side has only host candidates: no STUN or TURN server answered (or none is configured). Outside one LAN there is no reachable address
+    ERROR NO_RELAY_CANDIDATES      the local side has no relay candidate: when every direct path is blocked there is nothing to fall back on
+    WARN  TURN_URLS_UDP_ONLY       TURN URLs are UDP only (turn:turn.example.com:3478?transport=udp): add turn:...?transport=tcp and turns:...:443 for networks that only allow TCP/443
+    WARN  STUN_UNREACHABLE         stun:stun.example.com:3478: errorCode 701 x1, server not reachable: no host candidate got a response from it (W3C webrtc-pc, outside the STUN error range)
+    ERROR TURN_UNREACHABLE         turn:turn.example.com:3478?transport=udp: errorCode 701 x1, server not reachable: no host candidate got a response from it (W3C webrtc-pc, outside the STUN error range)
+    ERROR SRFLX_CHECKS_UNANSWERED  1 pair(s) via a server-reflexive address sent 14 STUN checks and got 0 responses: the NAT mapping the STUN server saw is not one the peer can use (endpoint-dependent "symmetric" NAT, CGNAT) or UDP is filtered
+    INFO  PAIRS                    2 candidate pair(s): 0 succeeded, 2 failed, 0 other
+    ERROR ICE_FAILED               no candidate pair succeeded: ICE state failed
+  Diagnosis:
+    -> UDP to the TURN server never got an answer and there is no TCP/TLS TURN URL. On networks that only let TCP/443 out, add turns:turn.example.com:443?transport=tcp (coturn tls-listening-port=443 with cert/pkey).
+
+== 04-expired-turn-credentials.getstats.json  (getstats)
+  local       host 1, mdns 0, srflx 1, prflx 0, relay 0
+  remote      host 0, mdns 0, srflx 1, prflx 0, relay 0
+  TURN URLs   turn:turn.example.com:3478/udp, turn:turn.example.com:3478/tcp, turns:turn.example.com:443/tls
+    ERROR NO_RELAY_CANDIDATES      the local side has no relay candidate: when every direct path is blocked there is nothing to fall back on
+    ERROR TURN_CREDENTIAL_EXPIRED  TURN REST username "1796542200:agent-7" expired at 2026-12-06T07:30:00.000Z, 2550 s before this capture: coturn (use-auth-secret) rejects it
+    ERROR TURN_AUTH_FAILED         turn:turn.example.com:3478?transport=udp: errorCode 401 x1, Unauthorized: the server rejected the username/credential (RFC 8489 long-term credentials)
+    ERROR TURN_AUTH_FAILED         turn:turn.example.com:3478?transport=tcp: errorCode 401 x1, Unauthorized: the server rejected the username/credential (RFC 8489 long-term credentials)
+    ERROR TURN_AUTH_FAILED         turns:turn.example.com:443?transport=tcp: errorCode 401 x1, Unauthorized: the server rejected the username/credential (RFC 8489 long-term credentials)
+    ERROR SRFLX_CHECKS_UNANSWERED  1 pair(s) via a server-reflexive address sent 16 STUN checks and got 0 responses: the NAT mapping the STUN server saw is not one the peer can use (endpoint-dependent "symmetric" NAT, CGNAT) or UDP is filtered
+    INFO  PAIRS                    1 candidate pair(s): 0 succeeded, 1 failed, 0 other
+    ERROR ICE_FAILED               no candidate pair succeeded: ICE state failed
+  Diagnosis:
+    -> Expired TURN REST credentials. Mint them per session right before new RTCPeerConnection() and pick a TTL longer than the longest call plus reconnects; a 401 on Allocate is what an expired username looks like.
+
+== 05-answer-mdns-only.sdp  (sdp)
+  candidates  host 0, mdns 3, srflx 0, prflx 0, relay 0
+    WARN  MDNS_ONLY                this SDP offers only mDNS .local host candidates: the peer must resolve them via multicast DNS on the same LAN, and no server-reflexive or relay path exists
+    WARN  NO_RELAY_CANDIDATES      this SDP has no relay candidate: when every direct path is blocked there is nothing to fall back on
+  Diagnosis:
+    -> Only .local mDNS host candidates are on offer. That works on one LAN; anywhere else it needs STUN/TURN candidates, and many servers cannot resolve .local at all.
+
+(exit code 2)

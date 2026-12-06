@@ -1,0 +1,17 @@
+{
+  "name": "webrtc-ice-candidate-doctor",
+  "version": "0.1.0",
+  "description": "Explain why a WebRTC call works on office Wi-Fi but fails on 4G/CGNAT, hotel or corporate networks: reads an SDP offer/answer or a getStats()/webrtc-internals JSON dump and checks host/srflx/relay candidates, candidate-pair checks, TURN transports and icecandidateerror codes (RFC 8445, 8656, 7065).",
+  "type": "module",
+  "bin": { "webrtc-ice-candidate-doctor": "src/cli.ts" },
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "test": "node --test \"test/*.test.ts\"",
+    "typecheck": "tsc --noEmit",
+    "demo": "node src/cli.ts samples/* --color"
+  },
+  "keywords": ["webrtc", "ice", "turn", "stun", "nat-traversal", "coturn", "cgnat", "getstats", "webrtc-internals", "rfc8445", "rfc8656", "troubleshooting"],
+  "author": "Ahmed Elbashier",
+  "license": "MIT",
+  "devDependencies": { "typescript": "~5.9.3", "@types/node": "^22.0.0" }
+}

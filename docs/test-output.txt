@@ -1,0 +1,34 @@
+$ npm run typecheck && npm test
+
+> webrtc-ice-candidate-doctor@0.1.0 typecheck
+> tsc --noEmit
+
+
+> webrtc-ice-candidate-doctor@0.1.0 test
+> node --test "test/*.test.ts"
+
+✔ 01 office Wi-Fi: host<->srflx selected, relay over UDP and TLS, no errors (3.910829ms)
+✔ 02 4G/CGNAT without TURN: CGNAT host, unanswered srflx checks, no relay, ICE failed (0.42445ms)
+✔ 03 webrtc-internals dump, hotel blocks UDP: host only, 701 from STUN and TURN, UDP-only TURN URL (0.828364ms)
+✔ 04 expired TURN REST credentials: 401 on every TURN URL, expiry before capture (0.374638ms)
+✔ 05 SDP answer with only mDNS host candidates (0.574454ms)
+✔ relay over UDP only is flagged; relay over TLS selected is reported as TCP-relayed (0.325974ms)
+✔ iceTransportPolicy relay with no relay candidate is an error even before ICE fails (0.166212ms)
+✔ SDP with no candidates means trickle ICE, not a failure (0.157533ms)
+✔ the credential field is never read into the snapshot (0.151451ms)
+✔ CLI exits 0 on a healthy dump and 2 when it finds an error (143.820006ms)
+✔ CLI --json emits parseable reports and usage exits 64 (141.137849ms)
+✔ parses an RFC 8839 candidate line with raddr/rport (0.831262ms)
+✔ parses tcptype on TCP candidates and rejects non-candidate lines (0.229692ms)
+✔ SDP: dedupes bundled candidates and sees a=end-of-candidates (0.253461ms)
+✔ RFC 7065 URIs: default ports and transports (0.753949ms)
+✔ coturn REST username: expiry timestamp before the separator (0.526664ms)
+✔ address scopes: mDNS, RFC 1918, RFC 6598 CGNAT, RFC 5737 (0.440145ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 375.754059

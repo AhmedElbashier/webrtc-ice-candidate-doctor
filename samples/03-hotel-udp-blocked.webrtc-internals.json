@@ -1,0 +1,40 @@
+{
+  "_note": "SYNTHETIC example shaped like a chrome://webrtc-internals dump (stats kept as '<statId>-<field>' time series). Not a real capture; addresses are RFC 1918 / RFC 5737.",
+  "getUserMedia": [],
+  "PeerConnections": {
+    "1-1": {
+      "url": "https://softphone.example.com/",
+      "rtcConfiguration": "{ iceServers: [stun:stun.example.com:3478, turn:turn.example.com:3478?transport=udp], iceTransportPolicy: all, bundlePolicy: max-bundle, rtcpMuxPolicy: require }",
+      "updateLog": [
+        { "time": "12/6/2026, 12:10:01 PM", "type": "icecandidateerror", "value": "url: stun:stun.example.com:3478\naddress: 172.20.4.x\nport: 9\nerrorCode: 701\nerrorText: synthetic: no response from server" },
+        { "time": "12/6/2026, 12:10:01 PM", "type": "icecandidateerror", "value": "url: turn:turn.example.com:3478?transport=udp\naddress: 172.20.4.x\nport: 9\nerrorCode: 701\nerrorText: synthetic: no response from server" },
+        { "time": "12/6/2026, 12:10:31 PM", "type": "iceconnectionstatechange", "value": "failed" }
+      ],
+      "stats": {
+        "Lhost1-candidateType": { "statsType": "local-candidate", "values": "[\"host\"]" },
+        "Lhost1-protocol": { "statsType": "local-candidate", "values": "[\"udp\"]" },
+        "Lhost1-address": { "statsType": "local-candidate", "values": "[\"172.20.4.31\"]" },
+        "Lhost1-port": { "statsType": "local-candidate", "values": "[58302]" },
+        "Rsrflx1-candidateType": { "statsType": "remote-candidate", "values": "[\"srflx\"]" },
+        "Rsrflx1-protocol": { "statsType": "remote-candidate", "values": "[\"udp\"]" },
+        "Rsrflx1-address": { "statsType": "remote-candidate", "values": "[\"203.0.113.80\"]" },
+        "Rsrflx1-port": { "statsType": "remote-candidate", "values": "[50311]" },
+        "Rrelay1-candidateType": { "statsType": "remote-candidate", "values": "[\"relay\"]" },
+        "Rrelay1-protocol": { "statsType": "remote-candidate", "values": "[\"udp\"]" },
+        "Rrelay1-address": { "statsType": "remote-candidate", "values": "[\"198.51.100.20\"]" },
+        "Rrelay1-port": { "statsType": "remote-candidate", "values": "[50990]" },
+        "CP1-localCandidateId": { "statsType": "candidate-pair", "values": "[\"Lhost1\"]" },
+        "CP1-remoteCandidateId": { "statsType": "candidate-pair", "values": "[\"Rsrflx1\"]" },
+        "CP1-state": { "statsType": "candidate-pair", "values": "[\"waiting\",\"in-progress\",\"failed\"]" },
+        "CP1-requestsSent": { "statsType": "candidate-pair", "values": "[0,4,14]" },
+        "CP1-responsesReceived": { "statsType": "candidate-pair", "values": "[0,0,0]" },
+        "CP2-localCandidateId": { "statsType": "candidate-pair", "values": "[\"Lhost1\"]" },
+        "CP2-remoteCandidateId": { "statsType": "candidate-pair", "values": "[\"Rrelay1\"]" },
+        "CP2-state": { "statsType": "candidate-pair", "values": "[\"waiting\",\"in-progress\",\"failed\"]" },
+        "CP2-requestsSent": { "statsType": "candidate-pair", "values": "[0,4,14]" },
+        "CP2-responsesReceived": { "statsType": "candidate-pair", "values": "[0,0,0]" },
+        "T1-iceState": { "statsType": "transport", "values": "[\"checking\",\"failed\"]" }
+      }
+    }
+  }
+}
