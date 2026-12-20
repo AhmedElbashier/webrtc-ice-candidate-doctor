@@ -50,3 +50,26 @@ test('address scopes: mDNS, RFC 1918, RFC 6598 CGNAT, RFC 5737', () => {
   assert.equal(scopeOf('198.51.100.20'), 'documentation');
   assert.equal(scopeOf('fd00::1'), 'ipv6-ula');
 });
+
+test('IPv4-mapped IPv6 (RFC 4291 §2.5.5.2) delegates to IPv4 classification', () => {
+  assert.equal(scopeOf('::ffff:192.168.1.5'), 'private');
+  assert.equal(scopeOf('::ffff:100.64.0.1'), 'cgnat');
+  assert.equal(scopeOf('::ffff:127.0.0.1'), 'loopback');
+  assert.equal(scopeOf('::ffff:169.254.1.1'), 'link-local');
+  assert.equal(scopeOf('::ffff:203.0.113.10'), 'documentation');
+  assert.equal(scopeOf('::ffff:8.8.8.8'), 'public');
+  assert.equal(scopeOf('::ffff:c0a8:0105'), 'private'); // hex-form of 192.168.1.5
+  assert.equal(scopeOf('0:0:0:0:0:ffff:100.64.0.1'), 'cgnat'); // fully expanded mapped prefix
+});
+
+test('IPv6 zone IDs (RFC 4007) are stripped; full-form loopback classified', () => {
+  assert.equal(scopeOf('fe80::1%eth0'), 'link-local');
+  assert.equal(scopeOf('fe80::1%en0'), 'link-local');
+  assert.equal(scopeOf('0:0:0:0:0:0:0:1'), 'loopback');
+});
+
+test('out-of-range IPv4 octets are not classified as addresses', () => {
+  assert.equal(scopeOf('999.1.2.3'), 'hostname');
+  assert.equal(scopeOf('1.2.3.256'), 'hostname');
+  assert.equal(scopeOf('::ffff:999.1.2.3'), 'hostname');
+});
