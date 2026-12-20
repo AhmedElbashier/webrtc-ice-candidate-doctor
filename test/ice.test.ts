@@ -59,6 +59,7 @@ test('IPv4-mapped IPv6 (RFC 4291 §2.5.5.2) delegates to IPv4 classification', (
   assert.equal(scopeOf('::ffff:203.0.113.10'), 'documentation');
   assert.equal(scopeOf('::ffff:8.8.8.8'), 'public');
   assert.equal(scopeOf('::ffff:c0a8:0105'), 'private'); // hex-form of 192.168.1.5
+  assert.equal(scopeOf('0:0:0:0:0:ffff:100.64.0.1'), 'cgnat'); // fully expanded mapped prefix
 });
 
 test('IPv6 zone IDs (RFC 4007) are stripped; full-form loopback classified', () => {
@@ -70,4 +71,5 @@ test('IPv6 zone IDs (RFC 4007) are stripped; full-form loopback classified', () 
 test('out-of-range IPv4 octets are not classified as addresses', () => {
   assert.equal(scopeOf('999.1.2.3'), 'hostname');
   assert.equal(scopeOf('1.2.3.256'), 'hostname');
+  assert.equal(scopeOf('::ffff:999.1.2.3'), 'hostname');
 });

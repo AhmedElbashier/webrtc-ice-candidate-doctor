@@ -8,9 +8,9 @@ const v4 = (s: string) => {
   return o.every((n) => n <= 255) ? o : undefined;
 };
 
-/** Unwrap RFC 4291 §2.5.5.2 IPv4-mapped IPv6 (::ffff:a.b.c.d or ::ffff:hhhh:hhhh). */
+/** Unwrap RFC 4291 §2.5.5.2 IPv4-mapped IPv6 (::ffff:a.b.c.d, hex, or the fully expanded prefix). */
 const v4Mapped = (a: string) => {
-  const m = /^::ffff:((?:\d{1,3}\.){3}\d{1,3}|(?:[0-9a-f]{1,4}):(?:[0-9a-f]{1,4}))$/.exec(a);
+  const m = /^(?:::ffff:|(?:0{1,4}:){5}ffff:)((?:\d{1,3}\.){3}\d{1,3}|(?:[0-9a-f]{1,4}):(?:[0-9a-f]{1,4}))$/.exec(a);
   if (!m) return undefined;
   const rest = m[1]!;
   if (rest.includes('.')) return rest;
@@ -23,7 +23,9 @@ export function scopeOf(addr: string): Scope {
   // Strip brackets and RFC 4007 zone IDs (e.g. fe80::1%eth0) before classifying.
   const a = addr.trim().replace(/^\[|\]$/g, '').replace(/%.*$/, '').toLowerCase();
   if (a.endsWith('.local')) return 'mdns';
-  const o = v4(v4Mapped(a) ?? a);
+  const mapped = v4Mapped(a);
+  if (mapped !== undefined && !v4(mapped)) return 'hostname';
+  const o = v4(mapped ?? a);
   if (o) {
     const [x, y, z] = o;
     if (x === 10 || (x === 172 && y >= 16 && y <= 31) || (x === 192 && y === 168)) return 'private'; // RFC 1918
