@@ -3,14 +3,29 @@ export type Scope = 'mdns' | 'private' | 'cgnat' | 'loopback' | 'link-local' | '
 
 const v4 = (s: string) => {
   const m = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(s);
-  return m ? m.slice(1).map(Number) : undefined;
+  if (!m) return undefined;
+  const o = m.slice(1).map(Number);
+  return o.every((n) => n <= 255) ? o : undefined;
+};
+
+/** Unwrap RFC 4291 §2.5.5.2 IPv4-mapped IPv6 (::ffff:a.b.c.d, hex, or the fully expanded prefix). */
+const v4Mapped = (a: string) => {
+  const m = /^(?:::ffff:|(?:0{1,4}:){5}ffff:)((?:\d{1,3}\.){3}\d{1,3}|(?:[0-9a-f]{1,4}):(?:[0-9a-f]{1,4}))$/.exec(a);
+  if (!m) return undefined;
+  const rest = m[1]!;
+  if (rest.includes('.')) return rest;
+  const [hi, lo] = rest.split(':').map((h) => parseInt(h, 16));
+  return `${(hi! >> 8) & 0xff}.${hi! & 0xff}.${(lo! >> 8) & 0xff}.${lo! & 0xff}`;
 };
 
 /** Where an address lives. mDNS = a random "<uuid>.local" name a browser puts in place of a host IP. */
 export function scopeOf(addr: string): Scope {
-  const a = addr.trim().replace(/^\[|\]$/g, '').toLowerCase();
+  // Strip brackets and RFC 4007 zone IDs (e.g. fe80::1%eth0) before classifying.
+  const a = addr.trim().replace(/^\[|\]$/g, '').replace(/%.*$/, '').toLowerCase();
   if (a.endsWith('.local')) return 'mdns';
-  const o = v4(a);
+  const mapped = v4Mapped(a);
+  if (mapped !== undefined && !v4(mapped)) return 'hostname';
+  const o = v4(mapped ?? a);
   if (o) {
     const [x, y, z] = o;
     if (x === 10 || (x === 172 && y >= 16 && y <= 31) || (x === 192 && y === 168)) return 'private'; // RFC 1918
@@ -23,7 +38,7 @@ export function scopeOf(addr: string): Scope {
   if (a.includes(':')) {
     if (/^f[cd]/.test(a)) return 'ipv6-ula';
     if (/^fe[89ab]/.test(a)) return 'link-local';
-    if (a === '::1') return 'loopback';
+    if (a === '::1' || a === '0:0:0:0:0:0:0:1') return 'loopback';
     return 'ipv6';
   }
   return 'hostname';
